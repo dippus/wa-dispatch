@@ -1,23 +1,31 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { StepCard } from "@/components/StepCard";
 import type { ConnectionSnapshot, WaConnectionStatus } from "@/lib/types";
 
 const STATUS_LABELS: Record<WaConnectionStatus, string> = {
-  DISCONNECTED: "Disconnected",
-  STARTING: "Starting socket…",
-  QR_REQUIRED: "Waiting for QR scan",
+  DISCONNECTED: "Not connected",
+  STARTING: "Connecting…",
+  QR_REQUIRED: "Scan QR code",
   CODE_REQUIRED: "Enter pairing code",
   CONNECTED: "Connected",
   ERROR: "Connection error",
+};
+
+const PILL_CLASS: Record<WaConnectionStatus, string> = {
+  DISCONNECTED: "wa-pill wa-pill-neutral",
+  STARTING: "wa-pill wa-pill-warn",
+  QR_REQUIRED: "wa-pill wa-pill-warn",
+  CODE_REQUIRED: "wa-pill wa-pill-warn",
+  CONNECTED: "wa-pill wa-pill-success",
+  ERROR: "wa-pill wa-pill-error",
 };
 
 function Spinner() {
   return (
     <svg
       className="h-4 w-4 animate-spin"
-      style={{ color: "var(--accent-primary)" }}
+      style={{ color: "var(--wa-green)" }}
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
@@ -30,10 +38,8 @@ function Spinner() {
 
 export function ConnectionCard({
   onStatus,
-  highlighted = false,
 }: {
   onStatus: (status: WaConnectionStatus) => void;
-  highlighted?: boolean;
 }) {
   const [snapshot, setSnapshot] = useState<ConnectionSnapshot>({ status: "DISCONNECTED", hasQr: false });
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
@@ -42,7 +48,6 @@ export function ConnectionCard({
   const [phoneNumber, setPhoneNumber] = useState("");
 
   const canConnect = snapshot.status === "DISCONNECTED" || snapshot.status === "ERROR";
-  const isBusy = snapshot.status === "STARTING" || busy;
 
   const refresh = useCallback(async () => {
     let response: Response;
@@ -107,61 +112,49 @@ export function ConnectionCard({
   }
 
   return (
-    <StepCard
-      id="step-01"
-      domain="connection"
-      stepNumber="01"
-      category="AUTH & SESSION"
-      title={snapshot.status === "CONNECTED" ? "WhatsApp Account Linked" : "Connect Your WhatsApp"}
-      subtitle={
-        snapshot.phoneNumber
-          ? `Linked number: +${snapshot.phoneNumber} · keys stored locally`
-          : "Direct Multi-Device socket · zero headless Chrome overhead"
-      }
-      tag={STATUS_LABELS[snapshot.status].toUpperCase()}
-      icon="link"
-      highlighted={highlighted}
-    >
-      <div className="flex items-center gap-2 text-sm" style={{ color: "var(--ink-secondary)" }}>
-        {isBusy && <Spinner />}
-        <span>
-          Status: <strong style={{ color: "var(--ink-primary)" }}>{STATUS_LABELS[snapshot.status]}</strong>
-        </span>
+    <section className="wa-card">
+      <div className="wa-card-head">
+        <div>
+          <h2 className="wa-card-title">WhatsApp Account</h2>
+          <p className="wa-card-sub">
+            {snapshot.phoneNumber
+              ? `Linked as +${snapshot.phoneNumber}`
+              : "Link your WhatsApp to start sending"}
+          </p>
+        </div>
+        <span className={PILL_CLASS[snapshot.status]}>{STATUS_LABELS[snapshot.status]}</span>
       </div>
 
       {snapshot.status === "STARTING" && (
-        <div className="bp-alert bp-alert-warn mt-4">
+        <div className="wa-alert wa-alert-warn mb-4">
           <p className="flex items-center gap-2 font-semibold">
             <Spinner />
-            Connecting to WhatsApp Multi-Device…
+            Connecting to WhatsApp…
           </p>
-          <p className="mt-1 text-xs">Fetching protocol state and preparing QR / pairing handshake.</p>
+          <p className="mt-1 text-xs">Preparing QR / pairing handshake locally.</p>
         </div>
       )}
 
-      {snapshot.error && <p className="bp-alert bp-alert-error mt-4">{snapshot.error}</p>}
+      {snapshot.error && <p className="wa-alert wa-alert-error mb-4">{snapshot.error}</p>}
 
       {canConnect && (
-        <div className="mt-4">
-          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--ink-secondary)" }}>
-            Link method
-          </p>
-          <div className="bp-segmented mt-2">
+        <div>
+          <div className="wa-segmented w-full">
             {(["qr", "code"] as const).map((option) => (
               <button
                 key={option}
                 type="button"
                 disabled={busy}
                 onClick={() => setMethod(option)}
-                className={`bp-segmented-btn${method === option ? " is-active" : ""}`}
+                className={`wa-segmented-btn${method === option ? " is-active" : ""}`}
               >
-                {option === "qr" ? "QR code" : "Phone pairing code"}
+                {option === "qr" ? "QR code" : "Phone number"}
               </button>
             ))}
           </div>
 
           {method === "code" && (
-            <div className="mt-3 max-w-xs">
+            <div className="mt-3">
               <label className="block text-sm font-semibold" htmlFor="pairing-phone">
                 Your WhatsApp number
               </label>
@@ -173,10 +166,10 @@ export function ConnectionCard({
                 value={phoneNumber}
                 disabled={busy}
                 onChange={(event) => setPhoneNumber(event.target.value)}
-                className="bp-input mt-1.5 font-mono"
+                className="wa-input mt-1.5 font-mono text-sm"
               />
               <p className="mt-1 text-xs" style={{ color: "var(--ink-secondary)" }}>
-                Include country code (e.g. +91). WhatsApp shows an 8-character pairing code here.
+                Include country code (e.g. +91). WhatsApp shows an 8-digit code below.
               </p>
             </div>
           )}
@@ -184,48 +177,44 @@ export function ConnectionCard({
       )}
 
       {snapshot.status === "CODE_REQUIRED" && snapshot.pairingCode && (
-        <div className="bp-alert bp-alert-success mt-5">
-          <p className="font-semibold">Enter this code in WhatsApp on your phone</p>
-          <p className="mt-2 select-all font-mono text-3xl font-bold tracking-[0.22em]" style={{ color: "var(--ink-primary)" }}>
+        <div className="wa-alert wa-alert-success mt-4">
+          <p className="font-semibold text-sm">Enter this code in WhatsApp:</p>
+          <p className="mt-1.5 select-all font-mono text-2xl font-bold tracking-[0.2em]" style={{ color: "var(--ink-primary)" }}>
             {snapshot.pairingCode.length === 8
               ? `${snapshot.pairingCode.slice(0, 4)}-${snapshot.pairingCode.slice(4)}`
               : snapshot.pairingCode}
           </p>
-          <ol className="mt-3 list-inside list-decimal text-sm leading-6">
-            <li>Open WhatsApp → <strong>Linked devices</strong> → <strong>Link a device</strong>.</li>
-            <li>Tap <strong>Link with phone number instead</strong> and enter the code.</li>
-          </ol>
+          <p className="mt-2 text-xs">
+            Open WhatsApp, go to Linked devices, tap Link a device, then Link with phone number instead.
+          </p>
         </div>
       )}
 
       {qrDataUrl && (
-        <div className="bp-surface-box mt-5 grid gap-5 p-4 sm:grid-cols-[auto_1fr] sm:items-center">
-          {/* QR data URL comes directly from local server */}
+        <div className="wa-box mt-4 flex flex-col items-center p-4 text-center">
+          {/* QR code image generated locally from WhatsApp socket */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={qrDataUrl}
             alt="WhatsApp login QR code"
+            width={192}
+            height={192}
             className="h-48 w-48 rounded-lg bg-white p-2"
-            style={{ border: "1.5px solid var(--border-strong)" }}
+            style={{ border: "1px solid var(--border-subtle)" }}
           />
-          <div className="text-sm leading-6" style={{ color: "var(--ink-secondary)" }}>
-            <p className="font-semibold" style={{ color: "var(--ink-primary)" }}>Link this device</p>
-            <ol className="mt-1 list-inside list-decimal">
-              <li>Open WhatsApp on your phone.</li>
-              <li>Go to <strong>Linked devices</strong> → <strong>Link a device</strong>.</li>
-              <li>Scan this QR code before it expires.</li>
-            </ol>
-          </div>
+          <p className="mt-3 text-xs" style={{ color: "var(--ink-secondary)" }}>
+            Open WhatsApp on your phone, tap <strong>Linked devices</strong>, then scan this QR code.
+          </p>
         </div>
       )}
 
-      <div className="mt-5 flex flex-wrap gap-3">
+      <div className="mt-4 flex flex-wrap gap-2">
         {snapshot.status !== "CONNECTED" && (
           <button
             type="button"
             onClick={() => void runAction("connect")}
             disabled={busy || !canConnect || (method === "code" && !phoneNumber.trim())}
-            className="bp-btn bp-btn-primary"
+            className="wa-btn wa-btn-primary flex-1"
           >
             {busy && <Spinner />}
             {snapshot.status === "ERROR" ? "Retry connection" : "Connect WhatsApp"}
@@ -235,12 +224,12 @@ export function ConnectionCard({
           type="button"
           onClick={() => void runAction("disconnect")}
           disabled={busy || snapshot.status === "DISCONNECTED"}
-          className="bp-btn"
+          className={`wa-btn${snapshot.status === "CONNECTED" ? " flex-1" : ""}`}
         >
           {busy && snapshot.status === "CONNECTED" && <Spinner />}
-          Disconnect &amp; Log out
+          {snapshot.status === "CONNECTED" ? "Disconnect & Log out" : "Reset"}
         </button>
       </div>
-    </StepCard>
+    </section>
   );
 }

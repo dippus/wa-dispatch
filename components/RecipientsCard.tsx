@@ -45,7 +45,7 @@ export function RecipientsCard({
     try {
       updateField(index, "phone", normalizePhone(importedRecipients[index].phone));
     } catch {
-      // Leave invalid text visible so the user can edit it.
+      // Keep entered value visible for correction.
     }
   }
 
@@ -54,14 +54,14 @@ export function RecipientsCard({
       normalizePhone(phone);
       return null;
     } catch {
-      return "Enter a valid phone number.";
+      return "Invalid phone number";
     }
   }
 
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3">
-        <div role="tablist" aria-label="Recipient input method" className="bp-segmented flex-1">
+        <div role="tablist" aria-label="Recipient input method" className="wa-segmented flex-1">
           {(["contacts", "manual"] as const).map((tab) => (
             <button
               key={tab}
@@ -69,16 +69,16 @@ export function RecipientsCard({
               role="tab"
               aria-selected={activeTab === tab}
               onClick={() => setActiveTab(tab)}
-              className={`bp-segmented-btn${activeTab === tab ? " is-active" : ""}`}
+              className={`wa-segmented-btn${activeTab === tab ? " is-active" : ""}`}
             >
               {tab === "contacts"
                 ? `Contacts${importedRecipients.length > 0 ? ` (${importedRecipients.length})` : ""}`
-                : "Type numbers"}
+                : "Paste / Type numbers"}
             </button>
           ))}
         </div>
 
-        <label className="bp-btn bp-btn-primary bp-btn-sm">
+        <label className="wa-btn wa-btn-primary wa-btn-sm">
           Upload CSV / VCF
           <input
             type="file"
@@ -105,50 +105,49 @@ export function RecipientsCard({
             value={value}
             onChange={(event) => onChange(event.target.value)}
             disabled={disabled}
-            rows={5}
-            placeholder={"+91 98765 43210\n9876543210\n+91 98111 22334"}
-            className="bp-textarea mt-3 font-mono text-sm"
+            rows={4}
+            placeholder={"+91 98765 43210\n9876543210"}
+            className="wa-textarea mt-3 font-mono text-sm"
           />
-          <p className="mt-2 text-xs" style={{ color: "var(--ink-secondary)" }}>
-            One number per line or comma-separated. Imported contact names are preserved when numbers match.
+          <p className="mt-1.5 text-xs" style={{ color: "var(--ink-secondary)" }}>
+            Enter one number per line or separate with commas. Existing contact names stay preserved.
           </p>
         </div>
       )}
 
       {activeTab === "contacts" && (
-        <div role="tabpanel" className="bp-surface-box mt-3 overflow-hidden">
+        <div role="tabpanel" className="wa-box mt-3 overflow-hidden">
           <div
-            className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5"
-            style={{ background: "var(--bg-muted)", borderBottom: "1px solid var(--border-subtle)" }}
+            className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
+            style={{ background: "var(--bg-surface)", borderBottom: "1px solid var(--border-subtle)" }}
           >
-            <div>
-              <p className="text-xs font-semibold">Name and phone list</p>
-              <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
-                Click any cell to edit before sending.
-              </p>
-            </div>
+            <span className="text-xs font-semibold" style={{ color: "var(--ink-secondary)" }}>
+              {importedRecipients.length > 0
+                ? `${importedRecipients.length} contact(s) ready`
+                : "Google Contacts CSV, phone .vcf, or manual entry"}
+            </span>
             <button
               type="button"
               disabled={disabled}
               onClick={() => onImport([...importedRecipients, { name: "", phone: "" }])}
-              className="bp-btn bp-btn-sm"
+              className="wa-btn wa-btn-sm"
             >
               + Add contact
             </button>
           </div>
 
           {importedRecipients.length === 0 ? (
-            <div className="p-6 text-center">
-              <p className="text-sm font-semibold">No contacts loaded</p>
+            <div className="p-5 text-center">
+              <p className="text-sm font-semibold">No recipients added yet</p>
               <p className="mt-1 text-xs" style={{ color: "var(--ink-secondary)" }}>
-                Upload a Google Contacts CSV or phone `.vcf` export, click &ldquo;+ Add contact&rdquo;, or switch to &ldquo;Type numbers&rdquo;.
+                Click &ldquo;Upload CSV / VCF&rdquo; to load contacts, or switch to &ldquo;Paste / Type numbers&rdquo;.
               </p>
             </div>
           ) : (
-            <div className="max-h-72 overflow-auto">
-              <table className="w-full min-w-[34rem] text-left text-sm">
+            <div className="max-h-60 overflow-auto">
+              <table className="w-full min-w-[30rem] text-left text-sm">
                 <thead
-                  className="sticky top-0 text-xs uppercase tracking-wide"
+                  className="sticky top-0 text-xs uppercase"
                   style={{
                     background: "var(--bg-surface)",
                     color: "var(--ink-secondary)",
@@ -157,8 +156,8 @@ export function RecipientsCard({
                 >
                   <tr>
                     <th className="px-3 py-2 font-semibold">Name</th>
-                    <th className="px-3 py-2 font-semibold">Phone number</th>
-                    <th className="w-24 px-3 py-2 text-right font-semibold">Action</th>
+                    <th className="px-3 py-2 font-semibold">Phone</th>
+                    <th className="w-20 px-3 py-2 text-right font-semibold">Remove</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -173,7 +172,7 @@ export function RecipientsCard({
                             disabled={disabled}
                             onChange={(event) => updateField(index, "name", event.target.value)}
                             placeholder="Contact name"
-                            className="bp-input py-1.5 text-sm"
+                            className="wa-input py-1.5 text-sm"
                           />
                         </td>
                         <td className="px-3 py-2">
@@ -184,7 +183,7 @@ export function RecipientsCard({
                             disabled={disabled}
                             onChange={(event) => updateField(index, "phone", event.target.value)}
                             onBlur={() => cleanOnBlur(index)}
-                            className={`bp-input py-1.5 font-mono text-sm${err ? " is-invalid" : ""}`}
+                            className={`wa-input py-1.5 font-mono text-sm${err ? " is-invalid" : ""}`}
                           />
                           {err && (
                             <p className="mt-1 text-xs" style={{ color: "var(--status-error)" }}>
@@ -197,7 +196,7 @@ export function RecipientsCard({
                             type="button"
                             disabled={disabled}
                             onClick={() => onImport(importedRecipients.filter((_, idx) => idx !== index))}
-                            className="bp-btn bp-btn-danger bp-btn-sm"
+                            className="wa-btn wa-btn-danger wa-btn-sm"
                           >
                             Remove
                           </button>
@@ -212,16 +211,12 @@ export function RecipientsCard({
         </div>
       )}
 
-      <p className="mt-2 text-xs" style={{ color: "var(--ink-secondary)" }}>
-        Supports <strong>Google Contacts CSV</strong>, phone <strong>.vcf</strong> exports, or <span className="font-mono">name,phone</span> CSV.
-      </p>
-
       {importErrors.length > 0 && (
-        <div className="bp-alert bp-alert-warn mt-3 text-xs">
+        <div className="wa-alert wa-alert-warn mt-3 text-xs">
           <p className="font-semibold">
-            {importErrors.length} contact row{importErrors.length === 1 ? "" : "s"} skipped
+            {importErrors.length} row(s) skipped
           </p>
-          {importErrors.slice(0, 8).map((err, idx) => (
+          {importErrors.slice(0, 6).map((err, idx) => (
             <p key={`${idx}-${err}`} className="mt-1">
               {err}
             </p>

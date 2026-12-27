@@ -12,18 +12,18 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: "SKIPPED", label: "Removed" },
 ];
 
-const campaignBadge: Record<CampaignRecord["status"], string> = {
-  QUEUED: "bp-pill bp-pill-warn",
-  PROCESSING: "bp-pill bp-pill-info",
-  COMPLETED: "bp-pill bp-pill-success",
+const CAMPAIGN_BADGE: Record<CampaignRecord["status"], string> = {
+  QUEUED: "wa-pill wa-pill-warn",
+  PROCESSING: "wa-pill wa-pill-info",
+  COMPLETED: "wa-pill wa-pill-success",
 };
 
-const statusBadge: Record<DeliveryState, string> = {
-  PENDING: "bp-pill bp-pill-neutral",
-  SENDING: "bp-pill bp-pill-warn",
-  SENT: "bp-pill bp-pill-success",
-  FAILED: "bp-pill bp-pill-error",
-  SKIPPED: "bp-pill bp-pill-neutral line-through opacity-65",
+const STATUS_BADGE: Record<DeliveryState, string> = {
+  PENDING: "wa-pill wa-pill-neutral",
+  SENDING: "wa-pill wa-pill-warn",
+  SENT: "wa-pill wa-pill-success",
+  FAILED: "wa-pill wa-pill-error",
+  SKIPPED: "wa-pill wa-pill-neutral line-through opacity-65",
 };
 
 export function CampaignStatusCard({
@@ -80,26 +80,26 @@ export function CampaignStatusCard({
 
   const summary =
     campaign.status === "COMPLETED"
-      ? "Complete"
+      ? "Completed"
       : campaign.status === "QUEUED"
-        ? "Queued: starts after current campaign finishes"
+        ? "Queued behind current campaign"
         : campaign.nextSendAt
           ? `Next message at ${new Date(campaign.nextSendAt).toLocaleTimeString()}`
-          : "Dispatching sequentially…";
+          : "Sending messages…";
 
   return (
-    <article className="bp-surface-box p-4">
+    <article className="wa-card">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className={campaignBadge[campaign.status]}>
-              {campaign.status === "PROCESSING" ? "SENDING" : campaign.status}
+            <span className={CAMPAIGN_BADGE[campaign.status]}>
+              {campaign.status === "PROCESSING" ? "Sending" : campaign.status}
             </span>
-            <span className="font-mono text-xs" style={{ color: "var(--ink-secondary)" }}>
+            <span className="text-xs" style={{ color: "var(--ink-secondary)" }}>
               {new Date(campaign.createdAt).toLocaleString()}
             </span>
           </div>
-          <p className="mt-2 text-base font-semibold">
+          <p className="mt-2 text-base font-bold">
             {sentCount} of {campaign.results.length} sent
             {failedCount > 0 && <span style={{ color: "var(--status-error)" }}> · {failedCount} failed</span>}
             {pendingCount > 0 && <span style={{ color: "var(--ink-secondary)" }}> · {pendingCount} waiting</span>}
@@ -108,6 +108,7 @@ export function CampaignStatusCard({
             {summary}
           </p>
         </div>
+
         <div className="flex items-center gap-2">
           {canEdit && (
             <button
@@ -116,26 +117,26 @@ export function CampaignStatusCard({
               onClick={() => {
                 if (window.confirm(`Cancel ${pendingCount} remaining message(s)?`)) void applyEdit({ action: "cancel" });
               }}
-              className="bp-btn bp-btn-danger bp-btn-sm"
+              className="wa-btn wa-btn-danger wa-btn-sm"
             >
               Cancel remaining
             </button>
           )}
-          <button type="button" onClick={() => setOpen(!open)} className="bp-btn bp-btn-sm">
+          <button type="button" onClick={() => setOpen(!open)} className="wa-btn wa-btn-sm">
             {open ? "Hide details" : "Show details"}
           </button>
         </div>
       </div>
 
       <div className="mt-3 flex h-2 overflow-hidden rounded-full" style={{ background: "var(--bg-muted)" }} aria-hidden="true">
-        <div style={{ width: `${(sentCount / total) * 100}%`, background: "var(--status-success)" }} />
+        <div style={{ width: `${(sentCount / total) * 100}%`, background: "var(--wa-green)" }} />
         <div style={{ width: `${(failedCount / total) * 100}%`, background: "var(--status-error)" }} />
         <div style={{ width: `${(skippedCount / total) * 100}%`, background: "var(--border-strong)" }} />
       </div>
 
       {open && (
         <>
-          <div className="bp-muted-box mt-4 p-3">
+          <div className="wa-box mt-4 p-3">
             {editingMessage === null ? (
               <div className="flex items-start justify-between gap-3">
                 <p className="whitespace-pre-wrap text-sm">{campaign.message || "(file only)"}</p>
@@ -143,7 +144,7 @@ export function CampaignStatusCard({
                   <button
                     type="button"
                     onClick={() => setEditingMessage(campaign.message)}
-                    className="bp-btn bp-btn-sm shrink-0"
+                    className="wa-btn wa-btn-sm shrink-0"
                   >
                     Edit message
                   </button>
@@ -155,7 +156,7 @@ export function CampaignStatusCard({
                   value={editingMessage}
                   onChange={(event) => setEditingMessage(event.target.value)}
                   rows={4}
-                  className="bp-textarea text-sm"
+                  className="wa-textarea text-sm"
                 />
                 <div className="flex gap-2">
                   <button
@@ -164,11 +165,11 @@ export function CampaignStatusCard({
                     onClick={async () => {
                       if (await applyEdit({ action: "message", message: editingMessage })) setEditingMessage(null);
                     }}
-                    className="bp-btn bp-btn-primary bp-btn-sm"
+                    className="wa-btn wa-btn-primary wa-btn-sm"
                   >
                     Save message
                   </button>
-                  <button type="button" onClick={() => setEditingMessage(null)} className="bp-btn bp-btn-sm">
+                  <button type="button" onClick={() => setEditingMessage(null)} className="wa-btn wa-btn-sm">
                     Cancel
                   </button>
                 </div>
@@ -176,7 +177,7 @@ export function CampaignStatusCard({
             )}
           </div>
 
-          {error && <p className="bp-alert bp-alert-error mt-3">{error}</p>}
+          {error && <p className="wa-alert wa-alert-error mt-3">{error}</p>}
 
           <div className="mt-4 flex flex-wrap gap-1.5">
             {FILTERS.map((opt) =>
@@ -185,12 +186,12 @@ export function CampaignStatusCard({
                   key={opt.value}
                   type="button"
                   onClick={() => setFilter(opt.value)}
-                  className="bp-btn bp-btn-sm"
+                  className="wa-btn wa-btn-sm"
                   style={
                     filter === opt.value
                       ? {
-                          background: "var(--accent-primary)",
-                          borderColor: "var(--accent-primary)",
+                          background: "var(--wa-green)",
+                          borderColor: "var(--wa-green)",
                           color: "var(--on-accent)",
                         }
                       : undefined
@@ -227,13 +228,13 @@ export function CampaignStatusCard({
                         value={editingRecipient.name}
                         onChange={(event) => setEditingRecipient({ ...editingRecipient, name: event.target.value })}
                         placeholder="Name"
-                        className="bp-input text-sm"
+                        className="wa-input text-sm"
                       />
                       <input
                         value={editingRecipient.phone}
                         onChange={(event) => setEditingRecipient({ ...editingRecipient, phone: event.target.value })}
                         placeholder="Phone with country code"
-                        className="bp-input font-mono text-sm"
+                        className="wa-input font-mono text-sm"
                       />
                     </div>
                   ) : (
@@ -268,11 +269,11 @@ export function CampaignStatusCard({
                             });
                             if (ok) setEditingRecipient(null);
                           }}
-                          className="bp-btn bp-btn-primary bp-btn-sm"
+                          className="wa-btn wa-btn-primary wa-btn-sm"
                         >
                           Save
                         </button>
-                        <button type="button" onClick={() => setEditingRecipient(null)} className="bp-btn bp-btn-sm">
+                        <button type="button" onClick={() => setEditingRecipient(null)} className="wa-btn wa-btn-sm">
                           Cancel
                         </button>
                       </>
@@ -285,7 +286,7 @@ export function CampaignStatusCard({
                               onClick={() =>
                                 setEditingRecipient({ index, name: result.name ?? "", phone: result.phone })
                               }
-                              className="bp-btn bp-btn-sm"
+                              className="wa-btn wa-btn-sm"
                             >
                               Edit
                             </button>
@@ -293,14 +294,14 @@ export function CampaignStatusCard({
                               type="button"
                               disabled={busy}
                               onClick={() => void applyEdit({ action: "remove", index })}
-                              className="bp-btn bp-btn-danger bp-btn-sm"
+                              className="wa-btn wa-btn-danger wa-btn-sm"
                             >
                               Remove
                             </button>
                           </>
                         )}
-                        <span className={statusBadge[result.status]}>
-                          {result.status === "SKIPPED" ? "REMOVED" : result.status}
+                        <span className={STATUS_BADGE[result.status]}>
+                          {result.status === "SKIPPED" ? "Removed" : result.status}
                         </span>
                       </>
                     )}

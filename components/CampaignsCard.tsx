@@ -2,18 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CampaignStatusCard } from "@/components/CampaignStatusCard";
-import { StepCard } from "@/components/StepCard";
 import type { CampaignRecord } from "@/lib/types";
 
-export function CampaignsCard({
-  refreshToken,
-  highlighted = false,
-  onCountChange,
-}: {
-  refreshToken: number;
-  highlighted?: boolean;
-  onCountChange?: (counts: { active: number; total: number }) => void;
-}) {
+export function CampaignsCard({ refreshToken }: { refreshToken: number }) {
   const [campaigns, setCampaigns] = useState<CampaignRecord[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,17 +17,12 @@ export function CampaignsCard({
       }
       const data = await response.json();
       if (!response.ok) throw new Error((data as { error?: string }).error ?? "Unable to load campaigns.");
-      const list = data as CampaignRecord[];
-      setCampaigns(list);
-      onCountChange?.({
-        active: list.filter((c) => c.status !== "COMPLETED").length,
-        total: list.length,
-      });
+      setCampaigns(data as CampaignRecord[]);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
-  }, [onCountChange]);
+  }, []);
 
   useEffect(() => {
     const first = window.setTimeout(() => void refresh(), 0);
@@ -47,35 +33,31 @@ export function CampaignsCard({
     };
   }, [refresh, refreshToken]);
 
+  if (campaigns.length === 0 && !error) return null;
+
   const activeCount = campaigns.filter((c) => c.status !== "COMPLETED").length;
 
   return (
-    <StepCard
-      id="step-06"
-      domain="dispatch"
-      stepNumber="06"
-      category="LIVE RESULTS"
-      title="Campaign Progress & Logs"
-      subtitle="Track sent, waiting, failed, and removed recipients in real time."
-      tag={`${activeCount} ACTIVE · ${campaigns.length} TOTAL`}
-      icon="results"
-      highlighted={highlighted}
-    >
-      {error && <p className="bp-alert bp-alert-error mb-3">{error}</p>}
-      {campaigns.length === 0 ? (
-        <p
-          className="bp-surface-box p-4 text-center text-sm"
-          style={{ borderStyle: "dashed", color: "var(--ink-secondary)" }}
-        >
-          No campaigns run yet in this session. Launch Step 04 to view live delivery progress here.
-        </p>
-      ) : (
-        <div className="grid gap-4">
-          {campaigns.map((campaign) => (
-            <CampaignStatusCard key={campaign.id} campaign={campaign} onChanged={() => void refresh()} />
-          ))}
+    <section className="mt-6 grid gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-bold">Campaigns</h2>
+          <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
+            Live delivery progress and inline recipient management
+          </p>
         </div>
-      )}
-    </StepCard>
+        <span className="text-xs font-semibold" style={{ color: "var(--ink-secondary)" }}>
+          {activeCount} active · {campaigns.length} total
+        </span>
+      </div>
+
+      {error && <p className="wa-alert wa-alert-error">{error}</p>}
+
+      <div className="grid gap-4">
+        {campaigns.map((campaign) => (
+          <CampaignStatusCard key={campaign.id} campaign={campaign} onChanged={() => void refresh()} />
+        ))}
+      </div>
+    </section>
   );
 }
