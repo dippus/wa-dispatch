@@ -20,12 +20,17 @@ function blobPath(id: string): string {
 
 const VALID_ID = /^[a-f0-9-]{36}$/;
 
+export function isValidAttachmentId(id: string): boolean {
+  return VALID_ID.test(id);
+}
+
 export function saveUploadedFile(filename: string, base64Data: string): StoredAttachment {
   const cleanName = path.basename(filename.trim() || "attachment");
   const rule = getFileRule(cleanName);
   if (!rule) throw new Error(`Unsupported file type: ${cleanName}`);
 
-  const buffer = Buffer.from(base64Data, "base64");
+  const normalizedBase64 = base64Data.trim().replace(/^data:[^;,]+;base64,/i, "").replace(/\s+/g, "");
+  const buffer = Buffer.from(normalizedBase64, "base64");
   if (buffer.length === 0) throw new Error(`File "${cleanName}" is empty.`);
   const maxBytes = maxBytesForKind(rule.kind);
   if (buffer.length > maxBytes) {
@@ -49,7 +54,7 @@ export function saveUploadedFile(filename: string, base64Data: string): StoredAt
 }
 
 export function getUploadedFile(id: string): StoredAttachment {
-  if (!VALID_ID.test(id)) throw new Error("Invalid attachment ID.");
+  if (!isValidAttachmentId(id)) throw new Error("Invalid attachment ID.");
   const mPath = metaPath(id);
   if (!existsSync(mPath)) throw new Error("Attachment was removed or expired.");
   return JSON.parse(readFileSync(mPath, "utf8")) as StoredAttachment;
@@ -61,7 +66,7 @@ export function readAttachmentBuffer(record: StoredAttachment): Buffer {
 
 export function deleteUploadedFiles(ids: string[]): void {
   for (const id of ids) {
-    if (!VALID_ID.test(id)) continue;
+    if (!isValidAttachmentId(id)) continue;
     rmSync(metaPath(id), { force: true });
     rmSync(blobPath(id), { force: true });
   }
