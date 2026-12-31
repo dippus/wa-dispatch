@@ -196,12 +196,29 @@ export class CampaignManager {
       if (new Date(entry.scheduledAt).getTime() > now) continue;
 
       const sharedIds = this.scheduleSharedIds.get(entry.id) ?? [];
-      const sharedFiles = sharedIds.map((fid) => getUploadedFile(fid));
-      const started = this.startCampaign(entry.recipients, entry.message, entry.delayMs, sharedFiles);
-      entry.campaignId = started.id;
-      entry.status = started.status;
-      entry.results = started.results;
-      this.scheduleSharedIds.delete(entry.id);
+      try {
+        const sharedFiles = sharedIds.map((fid) => getUploadedFile(fid));
+        const started = this.startCampaign(entry.recipients, entry.message, entry.delayMs, sharedFiles);
+        entry.campaignId = started.id;
+        entry.status = started.status;
+        entry.results = started.results;
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : "Scheduled attachments are unavailable.";
+        entry.status = "COMPLETED";
+        entry.results = entry.recipients.map((r) => ({
+          phone: r.phone,
+          ...(r.name ? { name: r.name } : {}),
+          ...(r.fileId ? { fileId: r.fileId } : {}),
+          status: "FAILED",
+          error: reason,
+        }));
+        deleteUploadedFiles([
+          ...sharedIds,
+          ...entry.recipients.map((r) => r.fileId).filter((v): v is string => Boolean(v)),
+        ]);
+      } finally {
+        this.scheduleSharedIds.delete(entry.id);
+      }
     }
   }
 
