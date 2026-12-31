@@ -48,53 +48,56 @@ export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col">
       <header className="wa-topbar">
-        <div className="wa-shell flex flex-wrap items-center justify-between gap-3 py-3">
-          <div className="flex items-center gap-3 min-w-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon.svg" alt="WhatsApp Dispatch" width={36} height={36} className="rounded-lg shrink-0" />
-            <div className="min-w-0">
-              <h1 className="truncate text-base font-bold leading-tight">WhatsApp Dispatch</h1>
-              <p className="truncate text-xs" style={{ color: "var(--ink-secondary)" }}>
-                Bulk WhatsApp campaign sender with paced delivery
-              </p>
+        <div className="wa-shell">
+          <div className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+            <div className="flex items-center gap-3 min-w-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/icon.svg" alt="WhatsApp Dispatch" width={36} height={36} className="rounded-lg shrink-0" />
+              <div className="min-w-0">
+                <h1 className="truncate text-base font-bold leading-tight tracking-tight">WhatsApp Dispatch</h1>
+                <p className="truncate text-xs" style={{ color: "var(--ink-secondary)" }}>
+                  Bulk WhatsApp campaign sender with paced delivery
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {usage && (
+                <div
+                  className="wa-box flex items-center gap-2 px-3 py-1.5 text-xs font-semibold"
+                  title="Messages sent in rolling 24 hours vs daily safety limit"
+                >
+                  <span className="h-1.5 w-14 overflow-hidden rounded-full" style={{ background: "var(--border-subtle)" }}>
+                    <span
+                      className="block h-full rounded-full"
+                      style={{
+                        width: `${usedShare * 100}%`,
+                        background: usedShare >= 0.9 ? "var(--status-error)" : "var(--accent-primary)",
+                      }}
+                    />
+                  </span>
+                  <span className="font-mono">
+                    {usage.sentToday} / {usage.dailyLimit} today
+                  </span>
+                </div>
+              )}
+
+              <span className={badge.className}>{badge.label}</span>
+              <ThemeToggle />
+
+              <button
+                type="button"
+                onClick={async () => {
+                  await fetch("/api/auth/logout", { method: "POST" });
+                  window.location.replace("/login");
+                }}
+                className="wa-btn wa-btn-sm"
+              >
+                Sign out
+              </button>
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {usage && (
-              <div
-                className="wa-box flex items-center gap-2 px-3 py-1.5 text-xs font-semibold"
-                title="Messages sent in rolling 24 hours vs daily safety limit"
-              >
-                <span className="h-1.5 w-14 overflow-hidden rounded-full" style={{ background: "var(--border-subtle)" }}>
-                  <span
-                    className="block h-full rounded-full"
-                    style={{
-                      width: `${usedShare * 100}%`,
-                      background: usedShare >= 0.9 ? "var(--status-error)" : "var(--wa-green)",
-                    }}
-                  />
-                </span>
-                <span className="font-mono">
-                  {usage.sentToday}/{usage.dailyLimit} today
-                </span>
-              </div>
-            )}
-
-            <span className={badge.className}>{badge.label}</span>
-            <ThemeToggle />
-
-            <button
-              type="button"
-              onClick={async () => {
-                await fetch("/api/auth/logout", { method: "POST" });
-                window.location.replace("/login");
-              }}
-              className="wa-btn wa-btn-sm"
-            >
-              Sign out
-            </button>
-          </div>
+          <div className="wa-ruler" aria-hidden="true" />
         </div>
       </header>
 

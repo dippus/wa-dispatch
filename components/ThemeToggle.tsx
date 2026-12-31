@@ -25,7 +25,7 @@ export function ThemeToggle() {
 
   return (
     <button type="button" onClick={toggle} aria-pressed={theme === "dark"} className="wa-btn wa-btn-sm">
-      {theme === "light" ? "Dark mode" : "Light mode"}
+      {theme === "light" ? "Dark Blueprint" : "Editorial Paper"}
     </button>
   );
 }
