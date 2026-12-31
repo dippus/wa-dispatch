@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { RecipientsCard } from "@/components/RecipientsCard";
-import { StepCard } from "@/components/StepCard";
+import { WhatsAppPreview } from "@/components/WhatsAppPreview";
 import {
   ACCEPTED_EXTENSIONS,
   ACCEPTED_SUMMARY,
@@ -23,8 +23,6 @@ import type { CampaignRecord, DispatchUsage, Recipient, WaConnectionStatus } fro
 type ComposerProps = {
   connectionStatus: WaConnectionStatus;
   usage: DispatchUsage | null;
-  highlightedStep?: string | null;
-  onStatsChange?: (stats: { recipients: number; files: number; delaySeconds: number }) => void;
   onCampaign: (campaign: CampaignRecord) => void;
   onScheduled: () => void;
 };
@@ -47,8 +45,6 @@ function validateFiles(files: File[]): { accepted: File[]; rejected: string[] } 
 export function CampaignComposer({
   connectionStatus,
   usage,
-  highlightedStep,
-  onStatsChange,
   onCampaign,
   onScheduled,
 }: ComposerProps) {
@@ -82,14 +78,6 @@ export function CampaignComposer({
     importedRecipients.length > 0
       ? importedRecipients.length
       : recipients.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean).length;
-
-  useEffect(() => {
-    onStatsChange?.({
-      recipients: recipientCount,
-      files: sharedFiles.length + (personalOn ? personalFiles.length : 0),
-      delaySeconds: delayValid ? delaySeconds : DEFAULT_DELAY_SECONDS,
-    });
-  }, [recipientCount, sharedFiles.length, personalOn, personalFiles.length, delaySeconds, delayValid, onStatsChange]);
 
   const estimate =
     recipientCount > 0 && delayValid && usage
@@ -181,7 +169,7 @@ export function CampaignComposer({
       const toUpload = [...sharedFiles, ...[...personalMap.values()].map((idx) => personalFiles[idx])];
       const ids: string[] = [];
       for (const [idx, file] of toUpload.entries()) {
-        setProgress(`Uploading files: ${idx + 1} / ${toUpload.length} (${file.name})`);
+        setProgress(`Uploading attachment ${idx + 1} of ${toUpload.length}: ${file.name}`);
         const id = await uploadAttachment(file);
         uploadedIds.push(id);
         ids.push(id);
@@ -219,11 +207,11 @@ export function CampaignComposer({
           kind: "info",
           text:
             created.status === "QUEUED"
-              ? "Campaign queued — starts automatically after the current one finishes."
-              : "Campaign started — messages are dispatching with randomized delays.",
+              ? "Campaign queued. It will start right after the running campaign finishes."
+              : "Campaign started. Messages are going out one by one with randomized delays.",
         });
       } else {
-        setFeedback({ kind: "info", text: "Campaign scheduled. Keep this local server open until completion." });
+        setFeedback({ kind: "info", text: "Campaign scheduled. Keep this local server running until it sends." });
         onScheduled();
       }
     } catch (error) {
@@ -261,11 +249,11 @@ export function CampaignComposer({
 
   const blocker =
     connectionStatus !== "CONNECTED"
-      ? "Link WhatsApp in Step 01 first."
+      ? "Connect your WhatsApp account on the left first."
       : recipientCount === 0
-        ? "Add at least one recipient in Step 02."
+        ? "Add at least one recipient."
         : !hasContent
-          ? "Write a message or attach a file in Step 03."
+          ? "Write a message or attach an image/file."
           : personalOn && personalFiles.length === 0
             ? "Select personal files or folder."
             : !personalReady
@@ -275,22 +263,26 @@ export function CampaignComposer({
                 : !delayValid
                   ? `Set a delay between ${MIN_DELAY_SECONDS} and ${MAX_DELAY_SECONDS} seconds.`
                   : !consentConfirmed
-                    ? "Confirm opt-in consent below before sending."
+                    ? "Tick the confirmation box below before sending."
                     : null;
 
   return (
-    <>
-      <StepCard
-        id="step-02"
-        domain="compose"
-        stepNumber="02"
-        category="AUDIENCE & CONTACTS"
-        title="Recipients & Import"
-        subtitle="Import Google Contacts CSV, phone .vcf export, or paste numbers."
-        tag={`${recipientCount} CONTACT${recipientCount === 1 ? "" : "S"}`}
-        icon="users"
-        highlighted={highlightedStep === "step-02"}
-      >
+    <section className="wa-card">
+      <div className="wa-card-head">
+        <div>
+          <h2 className="wa-card-title">New WhatsApp Campaign</h2>
+          <p className="wa-card-sub">
+            Import contacts, compose your message with media, and send safely at human pace.
+          </p>
+        </div>
+        <span className="wa-pill wa-pill-neutral">
+          {recipientCount} recipient{recipientCount === 1 ? "" : "s"}
+        </span>
+      </div>
+
+      {/* 1. Recipients */}
+      <div className="pb-5" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
+        <h3 className="mb-2.5 text-sm font-bold">1. Recipients</h3>
         <RecipientsCard
           value={recipients}
           onChange={(nextVal) => {
@@ -306,137 +298,124 @@ export function CampaignComposer({
           }}
           disabled={sending}
         />
-      </StepCard>
+      </div>
 
-      <StepCard
-        id="step-03"
-        domain="compose"
-        stepNumber="03"
-        category="CONTENT & MEDIA"
-        title="Message & Attachments"
-        subtitle="Personalize with {recipient name} and optionally attach images, videos, or PDFs."
-        tag={`${sharedFiles.length} FILE${sharedFiles.length === 1 ? "" : "S"}`}
-        icon="message"
-        highlighted={highlightedStep === "step-03"}
-      >
-        <div
-          className="overflow-hidden rounded-lg"
-          style={{ border: "1px solid var(--border-subtle)", background: "var(--bg-page)" }}
-        >
-          <textarea
-            ref={messageRef}
-            id="message"
-            aria-label="Message"
-            value={message}
-            onChange={(event) => setMessage(event.target.value)}
-            rows={5}
-            placeholder={`Happy New Year 2027 ${RECIPIENT_NAME_TAG}! Wishing you…`}
-            className="block w-full resize-y bg-transparent px-4 py-3 outline-none"
-            style={{ color: "var(--ink-primary)" }}
-          />
-          <div
-            className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
-            style={{ background: "var(--bg-muted)", borderTop: "1px solid var(--border-subtle)" }}
-          >
-            <button type="button" disabled={sending} onClick={insertNameTag} className="bp-btn bp-btn-sm">
-              + Insert {RECIPIENT_NAME_TAG}
-            </button>
-            <span className="font-mono text-xs" style={{ color: "var(--ink-secondary)" }}>
-              {message.length} chars
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-4 grid gap-3">
-          <div className="bp-surface-box p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="text-sm font-semibold">Files for everyone (Images / Video / Docs)</p>
-                <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
-                  Up to {MAX_SHARED_FILES} files · {ACCEPTED_SUMMARY} · images max {formatBytes(MAX_IMAGE_BYTES)}, others{" "}
-                  {formatBytes(MAX_FILE_BYTES)}.
-                </p>
-              </div>
-              <label
-                className={`bp-btn bp-btn-primary bp-btn-sm${sending || sharedFiles.length >= MAX_SHARED_FILES ? " opacity-50" : ""}`}
+      {/* 2. Message + Media + Live WhatsApp Preview */}
+      <div className="py-5" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
+        <h3 className="mb-3 text-sm font-bold">2. Message &amp; Media</h3>
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(260px,0.9fr)] items-start">
+          <div className="grid gap-3 min-w-0">
+            <div className="wa-box overflow-hidden">
+              <textarea
+                ref={messageRef}
+                id="message"
+                aria-label="WhatsApp message text"
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                rows={5}
+                placeholder={`Happy New Year 2027 ${RECIPIENT_NAME_TAG}! Wishing you a great year ahead.`}
+                className="block w-full resize-y bg-transparent px-3.5 py-3 outline-none"
+                style={{ color: "var(--ink-primary)" }}
+              />
+              <div
+                className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
+                style={{ background: "var(--bg-surface)", borderTop: "1px solid var(--border-subtle)" }}
               >
-                + Add files
-                <input
-                  ref={sharedInputRef}
-                  type="file"
-                  multiple
-                  accept={ACCEPTED_EXTENSIONS}
-                  disabled={sending || sharedFiles.length >= MAX_SHARED_FILES}
-                  onChange={(event) => addShared(event.target.files)}
-                  className="sr-only"
-                />
-              </label>
+                <button type="button" disabled={sending} onClick={insertNameTag} className="wa-btn wa-btn-sm">
+                  + Insert {RECIPIENT_NAME_TAG}
+                </button>
+                <span className="font-mono text-xs" style={{ color: "var(--ink-secondary)" }}>
+                  {message.length} chars
+                </span>
+              </div>
             </div>
 
-            {sharedFiles.length > 0 && (
-              <ul className="mt-3 grid gap-2">
-                {sharedFiles.map((file, idx) => {
-                  const rule = getFileRule(file.name);
-                  return (
-                    <li
-                      key={`${file.name}-${idx}`}
-                      className="flex items-center gap-3 rounded-md p-2"
-                      style={{ background: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}
-                    >
-                      <span
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-bold"
-                        style={{
-                          background: "var(--accent-primary-soft)",
-                          color: "var(--accent-primary)",
-                          border: "1px solid var(--border-subtle)",
-                        }}
-                      >
-                        {rule?.label ?? "FILE"}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{file.name}</p>
-                        <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
-                          {formatBytes(file.size)} · {rule?.kind ?? "document"}
-                          {idx === 0 && !personalOn ? " · sent with message as caption" : ""}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        disabled={sending}
-                        onClick={() => setSharedFiles(sharedFiles.filter((_, other) => other !== idx))}
-                        className="bp-btn bp-btn-sm"
-                      >
-                        Remove
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
+            {/* Shared Media / Images */}
+            <div className="wa-box p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold">Image, video, or document</p>
+                  <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
+                    Up to {MAX_SHARED_FILES} files ({ACCEPTED_SUMMARY}). Images max {formatBytes(MAX_IMAGE_BYTES)}, others{" "}
+                    {formatBytes(MAX_FILE_BYTES)}.
+                  </p>
+                </div>
+                <label
+                  className={`wa-btn wa-btn-primary wa-btn-sm${sending || sharedFiles.length >= MAX_SHARED_FILES ? " opacity-50" : ""}`}
+                >
+                  + Add image / file
+                  <input
+                    ref={sharedInputRef}
+                    type="file"
+                    multiple
+                    accept={ACCEPTED_EXTENSIONS}
+                    disabled={sending || sharedFiles.length >= MAX_SHARED_FILES}
+                    onChange={(event) => addShared(event.target.files)}
+                    className="sr-only"
+                  />
+                </label>
+              </div>
 
-          <div className="bp-surface-box p-3.5">
-            <label className="flex items-start gap-2.5">
-              <input
-                type="checkbox"
-                checked={personalOn}
-                disabled={sending}
-                onChange={(event) => setPersonalOn(event.target.checked)}
-                className="mt-0.5 h-4 w-4"
-                style={{ accentColor: "var(--accent-primary)" }}
-              />
-              <span>
-                <span className="block text-sm font-semibold">Optional: A personal file per contact</span>
-                <span className="block text-xs" style={{ color: "var(--ink-secondary)" }}>
-                  Name files by phone number (919876543210.pdf) or contact name (Aarav.pdf), or list them in a CSV &ldquo;file&rdquo; column.
+              {sharedFiles.length > 0 && (
+                <ul className="mt-3 grid gap-2">
+                  {sharedFiles.map((file, idx) => {
+                    const rule = getFileRule(file.name);
+                    return (
+                      <li
+                        key={`${file.name}-${idx}`}
+                        className="flex items-center gap-3 rounded-lg p-2"
+                        style={{ background: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}
+                      >
+                        <span
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-bold"
+                          style={{ background: "var(--wa-green-soft)", color: "var(--wa-green)" }}
+                        >
+                          {rule?.label ?? "FILE"}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium">{file.name}</p>
+                          <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
+                            {formatBytes(file.size)} · {rule?.kind ?? "document"}
+                            {idx === 0 && !personalOn ? " · sent with message caption" : ""}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={sending}
+                          onClick={() => setSharedFiles(sharedFiles.filter((_, other) => other !== idx))}
+                          className="wa-btn wa-btn-sm"
+                        >
+                          Remove
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+
+            {/* Optional per-contact personal attachment */}
+            <div className="wa-box p-3">
+              <label className="flex items-start gap-2.5 text-sm">
+                <input
+                  type="checkbox"
+                  checked={personalOn}
+                  disabled={sending}
+                  onChange={(event) => setPersonalOn(event.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                  style={{ accentColor: "var(--wa-green)" }}
+                />
+                <span>
+                  <span className="block font-semibold">Different file per contact (optional)</span>
+                  <span className="block text-xs" style={{ color: "var(--ink-secondary)" }}>
+                    Match files named by phone number or contact name, or listed in a CSV &ldquo;file&rdquo; column.
+                  </span>
                 </span>
-              </span>
-            </label>
+              </label>
 
-            {personalOn && (
-              <div className="mt-3">
-                <div className="flex flex-wrap gap-2">
-                  <label className="bp-btn bp-btn-primary bp-btn-sm">
+              {personalOn && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <label className="wa-btn wa-btn-primary wa-btn-sm">
                     Choose folder
                     <input
                       ref={folderInputRef}
@@ -448,7 +427,7 @@ export function CampaignComposer({
                       className="sr-only"
                     />
                   </label>
-                  <label className="bp-btn bp-btn-sm">
+                  <label className="wa-btn wa-btn-sm">
                     Choose files
                     <input
                       ref={personalFilesInputRef}
@@ -460,51 +439,44 @@ export function CampaignComposer({
                       className="sr-only"
                     />
                   </label>
-                  {personalFiles.length > 0 && (
-                    <span className="self-center text-xs" style={{ color: "var(--ink-secondary)" }}>
-                      {personalFiles.length} file(s) selected
+                  {matching && recipientList.length > 0 && personalFiles.length > 0 && (
+                    <span
+                      className="text-xs font-semibold"
+                      style={{ color: problemMatches.length > 0 ? "var(--status-warn)" : "var(--status-success)" }}
+                    >
+                      {matching.matches.filter((m) => "file" in m).length}/{recipientList.length} matched
                     </span>
                   )}
                 </div>
+              )}
+            </div>
 
-                {matching && recipientList.length > 0 && personalFiles.length > 0 && (
-                  <p
-                    className="mt-2 text-xs font-semibold"
-                    style={{ color: problemMatches.length > 0 ? "var(--status-warn)" : "var(--status-success)" }}
-                  >
-                    {matching.matches.filter((m) => "file" in m).length} of {recipientList.length} contacts matched
-                    {problemMatches.length > 0 ? ` · ${problemMatches.length} unmatched/ambiguous` : " ✓"}
-                  </p>
-                )}
-              </div>
+            {fileRefusals.length > 0 && (
+              <ul className="wa-alert wa-alert-error text-xs">
+                {fileRefusals.map((msg) => (
+                  <li key={msg}>{msg}</li>
+                ))}
+              </ul>
             )}
           </div>
 
-          {fileRefusals.length > 0 && (
-            <ul className="bp-alert bp-alert-error text-xs">
-              {fileRefusals.map((msg) => (
-                <li key={msg}>{msg}</li>
-              ))}
-            </ul>
-          )}
+          {/* Right Live WhatsApp Phone Bubble Preview */}
+          <WhatsAppPreview
+            message={message}
+            sampleRecipient={recipientList[0]}
+            sharedFiles={sharedFiles}
+            personalOn={personalOn}
+          />
         </div>
-      </StepCard>
+      </div>
 
-      <StepCard
-        id="step-04"
-        domain="dispatch"
-        stepNumber="04"
-        category="PACING & DISPATCH"
-        title="Sending Rules & Launch"
-        subtitle="Configure randomized anti-spam pacing and send immediately or schedule."
-        tag={`${totalMessages} MSG${totalMessages === 1 ? "" : "S"}`}
-        icon="send"
-        highlighted={highlightedStep === "step-04"}
-      >
+      {/* 3. Sending Speed & Launch */}
+      <div className="pt-5">
+        <h3 className="mb-3 text-sm font-bold">3. Sending Speed &amp; Launch</h3>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-sm font-semibold" htmlFor="message-delay">
-              Gap between messages
+              Delay between messages
             </label>
             <div className="mt-1.5 flex items-center gap-2">
               <input
@@ -516,25 +488,26 @@ export function CampaignComposer({
                 value={delaySeconds}
                 disabled={sending}
                 onChange={(event) => setDelaySeconds(Number(event.target.value))}
-                className="bp-input font-mono"
+                className="wa-input font-mono text-sm"
               />
-              <span className="font-mono text-xs font-semibold" style={{ color: "var(--ink-secondary)" }}>
-                sec
+              <span className="text-xs font-semibold" style={{ color: "var(--ink-secondary)" }}>
+                seconds
               </span>
             </div>
             <p className="mt-1 text-xs" style={{ color: "var(--ink-secondary)" }}>
-              {MIN_DELAY_SECONDS}–{MAX_DELAY_SECONDS}s + up to 50% jitter and batch rests.
+              {MIN_DELAY_SECONDS} to {MAX_DELAY_SECONDS}s plus random jitter and batch pauses.
             </p>
           </div>
+
           <div>
-            <p className="text-sm font-semibold">Dispatch timing</p>
-            <div className="bp-segmented mt-1.5 flex w-full">
+            <p className="text-sm font-semibold">When to send</p>
+            <div className="wa-segmented mt-1.5 flex w-full">
               {(["now", "schedule"] as const).map((opt) => (
                 <button
                   key={opt}
                   type="button"
                   onClick={() => setMode(opt)}
-                  className={`bp-segmented-btn${mode === opt ? " is-active" : ""}`}
+                  className={`wa-segmented-btn${mode === opt ? " is-active" : ""}`}
                 >
                   {opt === "now" ? "Send now" : "Schedule"}
                 </button>
@@ -551,7 +524,7 @@ export function CampaignComposer({
                 type="date"
                 value={date}
                 onChange={(event) => setDate(event.target.value)}
-                className="bp-input mt-1.5 font-normal"
+                className="wa-input mt-1.5 font-normal text-sm"
               />
             </label>
             <label className="text-sm font-semibold">
@@ -560,33 +533,33 @@ export function CampaignComposer({
                 type="time"
                 value={time}
                 onChange={(event) => setTime(event.target.value)}
-                className="bp-input mt-1.5 font-normal"
+                className="wa-input mt-1.5 font-normal text-sm"
               />
             </label>
           </div>
         )}
 
         {remainingToday !== null && totalMessages > remainingToday && (
-          <p className="bp-alert bp-alert-warn mt-4">
-            This campaign needs {totalMessages} message(s), while {remainingToday} remain in the 24h limit ({usage?.dailyLimit}).
+          <p className="wa-alert wa-alert-warn mt-4">
+            This campaign needs {totalMessages} message(s), while {remainingToday} remain in today&apos;s {usage?.dailyLimit} limit.
           </p>
         )}
 
-        <label className="bp-surface-box mt-4 flex items-start gap-2.5 p-3 text-sm">
+        <label className="wa-box mt-4 flex items-start gap-2.5 p-3 text-sm">
           <input
             type="checkbox"
             checked={consentConfirmed}
             disabled={sending}
             onChange={(event) => setConsentConfirmed(event.target.checked)}
             className="mt-0.5 h-4 w-4 shrink-0"
-            style={{ accentColor: "var(--accent-primary)" }}
+            style={{ accentColor: "var(--wa-green)" }}
           />
-          <span>Every recipient knows me or opted in to receive WhatsApp messages from me.</span>
+          <span>Every recipient knows me or agreed to receive WhatsApp messages from me.</span>
         </label>
 
-        {progress && <p className="bp-alert bp-alert-success mt-4">{progress}</p>}
+        {progress && <p className="wa-alert wa-alert-success mt-4">{progress}</p>}
         {feedback && (
-          <p className={`bp-alert ${feedback.kind === "error" ? "bp-alert-error" : "bp-alert-info"} mt-4`}>
+          <p className={`wa-alert ${feedback.kind === "error" ? "wa-alert-error" : "wa-alert-info"} mt-4`}>
             {feedback.text}
           </p>
         )}
@@ -595,11 +568,11 @@ export function CampaignComposer({
           type="button"
           onClick={() => void launch()}
           disabled={!canSend}
-          className="bp-btn bp-btn-primary mt-5 w-full py-3"
+          className="wa-btn wa-btn-primary mt-5 w-full"
         >
           {sending
-            ? "Working…"
-            : `${mode === "now" ? "Send" : "Schedule"}${recipientCount > 0 ? ` to ${recipientCount} contact${recipientCount === 1 ? "" : "s"}` : ""}${estimate ? ` · ~${estimate}` : ""}`}
+            ? "Starting campaign…"
+            : `${mode === "now" ? "Send WhatsApp Campaign" : "Schedule WhatsApp Campaign"}${recipientCount > 0 ? ` (${recipientCount} contact${recipientCount === 1 ? "" : "s"}${estimate ? `, ~${estimate}` : ""})` : ""}`}
         </button>
 
         {!canSend && !sending && blocker && (
@@ -607,7 +580,7 @@ export function CampaignComposer({
             {blocker}
           </p>
         )}
-      </StepCard>
-    </>
+      </div>
+    </section>
   );
 }

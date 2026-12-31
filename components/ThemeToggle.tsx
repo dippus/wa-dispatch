@@ -24,8 +24,8 @@ export function ThemeToggle() {
   }
 
   return (
-    <button type="button" onClick={toggle} aria-pressed={theme === "dark"} className="bp-btn bp-btn-sm">
-      {theme === "light" ? "Switch to Dark Blueprint" : "Switch to Editorial Paper"}
+    <button type="button" onClick={toggle} aria-pressed={theme === "dark"} className="wa-btn wa-btn-sm">
+      {theme === "light" ? "Dark mode" : "Light mode"}
     </button>
   );
 }

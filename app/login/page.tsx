@@ -29,39 +29,33 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="site-header">
-        <div className="drafting-band">
-          <div className="bp-shell">
-            <div className="header-top">
-              <div className="brand-wrap">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/icon.svg" alt="WhatsApp Dispatch icon" className="brand-icon" />
-                <div className="brand-block">
-                  <h1>WhatsApp Dispatch</h1>
-                  <p className="brand-subtitle">Local-first paced WhatsApp campaign workspace</p>
-                </div>
-              </div>
-              <div className="header-controls">
-                <ThemeToggle />
-              </div>
+      <header className="wa-topbar">
+        <div className="wa-shell flex flex-wrap items-center justify-between gap-3 py-3">
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icon.svg" alt="WhatsApp Dispatch" width={36} height={36} className="rounded-lg" />
+            <div>
+              <h1 className="text-base font-bold leading-tight">WhatsApp Dispatch</h1>
+              <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
+                Local WhatsApp Campaign Workspace
+              </p>
             </div>
-            <div className="ruler-scale" aria-hidden="true" />
           </div>
+          <ThemeToggle />
         </div>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-5 py-10">
-        <form onSubmit={signIn} className="module-card w-full max-w-md" data-domain="connection">
-          <div className="module-header">
-            <div className="module-title-group">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icon.svg" alt="" className="brand-icon" />
-              <div>
-                <span className="module-num">LOCAL AUTH | 127.0.0.1</span>
-                <h2 className="module-title">Sign in to Workspace</h2>
-              </div>
+      <main className="flex flex-1 items-center justify-center px-4 py-10">
+        <form onSubmit={signIn} className="wa-card w-full max-w-md">
+          <div className="flex items-center gap-3 mb-5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icon.svg" alt="" width={42} height={42} className="rounded-xl" />
+            <div>
+              <h2 className="text-lg font-bold leading-tight">Sign in to WhatsApp Dispatch</h2>
+              <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
+                Runs locally on 127.0.0.1
+              </p>
             </div>
-            <span className="cefr-tag">ENV_GUARD</span>
           </div>
 
           <label className="block text-sm font-semibold" htmlFor="password">
@@ -74,18 +68,18 @@ export default function LoginPage() {
             autoFocus
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            placeholder="Enter APP_PASSWORD from .env"
-            className="bp-input mt-2 font-mono"
+            placeholder="Enter password from .env"
+            className="wa-input mt-2 font-mono"
           />
 
-          {error && <p className="bp-alert bp-alert-error mt-3">{error}</p>}
+          {error && <p className="wa-alert wa-alert-error mt-3">{error}</p>}
 
-          <button type="submit" disabled={busy || !password} className="bp-btn bp-btn-primary mt-5 w-full">
+          <button type="submit" disabled={busy || !password} className="wa-btn wa-btn-primary mt-5 w-full">
             {busy ? "Signing in…" : "Sign in"}
           </button>
 
           <p className="mt-4 text-xs" style={{ color: "var(--ink-secondary)" }}>
-            All contacts, media, and WhatsApp session keys stay locally on this computer.
+            Your contacts, media files, and WhatsApp login keys remain strictly on this computer.
           </p>
         </form>
       </main>
