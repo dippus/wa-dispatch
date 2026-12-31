@@ -7,12 +7,18 @@ function historyFilePath(): string {
   return path.join(getDataDir(), "send-history.json");
 }
 
-function readHistory(): number[] {
+export function filterValidTimestamps(parsed: unknown): number[] {
+  return Array.isArray(parsed)
+    ? parsed
+        .filter((v): v is number => typeof v === "number" && Number.isFinite(v))
+        .sort((a, b) => a - b)
+    : [];
+}
+
+export function readHistory(): number[] {
   try {
     const parsed: unknown = JSON.parse(readFileSync(historyFilePath(), "utf8"));
-    return Array.isArray(parsed)
-      ? parsed.filter((v): v is number => typeof v === "number").sort((a, b) => a - b)
-      : [];
+    return filterValidTimestamps(parsed);
   } catch {
     return [];
   }
