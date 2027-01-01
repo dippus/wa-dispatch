@@ -2,8 +2,26 @@
   "name": "wa-dispatch",
   "version": "1.0.0",
   "private": true,
-  "description": "Local-first WhatsApp campaign dispatcher with paced anti-ban delivery, CSV/VCF support, and Blueprint UI.",
+  "description": "Open-source local WhatsApp campaign sender with CSV/VCF import, live bubble preview, media attachments, and paced delivery.",
   "author": "Dippu Sinha <sajankuma7000@gmail.com> (https://github.com/dippus)",
+  "homepage": "https://github.com/dippus/wa-dispatch",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dippus/wa-dispatch.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dippus/wa-dispatch/issues"
+  },
+  "keywords": [
+    "whatsapp",
+    "whatsapp-campaign",
+    "baileys",
+    "nextjs",
+    "local-first",
+    "csv",
+    "vcard",
+    "open-source"
+  ],
   "license": "MIT",
   "scripts": {
     "dev": "next dev -H 127.0.0.1",

@@ -1,7 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, isAuthConfigured, verifySessionToken } from "@/lib/auth";
 
-const PUBLIC_PATHS = new Set(["/login", "/icon.svg", "/api/auth/login"]);
+const PUBLIC_PATHS = new Set([
+  "/",
+  "/login",
+  "/icon.svg",
+  "/robots.txt",
+  "/sitemap.xml",
+  "/manifest.webmanifest",
+  "/opengraph-image",
+  "/api/auth/login",
+]);
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

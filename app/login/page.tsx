@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AUTHOR_NAME, AUTHOR_URL, REPO_URL, SITE_NAME } from "@/lib/site";
 
 export default function LoginPage() {
   const [password, setPassword] = useState("");
@@ -32,16 +34,16 @@ export default function LoginPage() {
       <header className="wa-topbar">
         <div className="wa-shell">
           <div className="flex flex-wrap items-center justify-between gap-3 py-2.5">
-            <div className="flex items-center gap-3">
+            <Link href="/" className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icon.svg" alt="WhatsApp Dispatch" width={36} height={36} className="rounded-lg" />
+              <img src="/icon.svg" alt={SITE_NAME} width={36} height={36} className="rounded-lg" />
               <div>
-                <h1 className="text-base font-bold leading-tight tracking-tight">WhatsApp Dispatch</h1>
+                <h1 className="text-base font-bold leading-tight tracking-tight">{SITE_NAME}</h1>
                 <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
                   Local WhatsApp Campaign Workspace
                 </p>
               </div>
-            </div>
+            </Link>
             <ThemeToggle />
           </div>
           <div className="wa-ruler" aria-hidden="true" />
@@ -54,7 +56,7 @@ export default function LoginPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icon.svg" alt="" width={42} height={42} className="rounded-xl" />
             <div>
-              <h2 className="text-lg font-bold leading-tight">Sign in to WhatsApp Dispatch</h2>
+              <h2 className="text-lg font-bold leading-tight">Sign in to {SITE_NAME}</h2>
               <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
                 Runs locally on 127.0.0.1
               </p>
@@ -86,6 +88,17 @@ export default function LoginPage() {
           </p>
         </form>
       </main>
+
+      <footer className="wa-shell py-5 text-xs text-center" style={{ color: "var(--ink-secondary)" }}>
+        Built by{" "}
+        <a href={AUTHOR_URL} target="_blank" rel="noopener noreferrer" className="underline">
+          {AUTHOR_NAME}
+        </a>{" "}
+        (MIT License) ·{" "}
+        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="underline">
+          GitHub
+        </a>
+      </footer>
     </div>
   );
 }

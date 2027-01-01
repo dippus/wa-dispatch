@@ -1,36 +1,70 @@
 # WhatsApp Dispatch (`wa-dispatch`)
 
-A local-first WhatsApp campaign workspace with live message bubble preview, CSV / VCF contact import, `{recipient name}` template personalization, media attachments, scheduling, and anti-spam randomized pacing.
+Local-first WhatsApp campaign sender built with Next.js and Baileys. Import contacts from CSV or `.vcf`, personalize copy with `{recipient name}`, preview how each message looks in a WhatsApp chat bubble, attach media, and pace sends with jitter and cooldowns.
 
-Built and maintained by **Dippu Sinha** (`https://github.com/dippus`).
+Author: **Dippu Sinha** ([@dippus](https://github.com/dippus))
+Repository: [github.com/dippus/wa-dispatch](https://github.com/dippus/wa-dispatch)
 
-> **Responsible Use Notice:** Automated messaging on personal WhatsApp accounts violates WhatsApp Terms of Service if used for unsolicited spam. Only message people who know you or consented to hear from you, keep pacing conservative, and treat daily limits carefully.
+> **Note on WhatsApp rules:** Personal WhatsApp accounts do not officially allow automated bulk messaging. Send only to people who know you or agreed to hear from you, keep delays conservative, and avoid large cold blasts. Pacing lowers risk, it cannot remove it.
 
----
+## What it does
 
-## Features
+- **Direct Multi-Device link:** Pairs via QR code or 8-digit phone pairing code through `baileys`. Credentials stay locally in `data/wa-session/` (gitignored).
+- **Contact import and editing:** Reads Google Contacts CSV exports, standard `name,phone` CSV files, and Android/iOS `.vcf` vCard exports. Switching to paste mode preserves imported names when phone numbers match.
+- **Message composer with live preview:** Supports `{recipient name}` / `{{name}}` placeholders, up to 5 shared files (images, video, PDF, Office docs, audio), and optional per-contact matched files. The preview shows your image and substituted text inside a WhatsApp bubble before you send.
+- **Pacing and limits:** 10 to 300s base delay plus up to 50% random extra gap, automatic batch pauses, and a rolling 24-hour `DAILY_MESSAGE_LIMIT` persisted in `data/send-history.json`.
+- **Scheduling and live tracking:** Queue campaigns for a future date and time (while the server is running), track sent/waiting/failed rows, edit pending messages or numbers, and cancel remaining sends.
+- **Session-protected workspace:** All API routes and workspace controls require a signed `HttpOnly` cookie derived from `APP_PASSWORD` and `AUTH_SECRET`. Unauthenticated `/` serves a public overview page with SEO metadata and schema markup.
 
-- **Direct Local Multi-Device Connection:** Uses `baileys` WebSocket authentication (QR code or 8-digit phone pairing code) with local session keys saved under `data/wa-session/` (gitignored).
-- **Focused WhatsApp Campaign UI:** Clean WhatsApp light/dark workspace with account linking, scheduled queue, recipient manager, live WhatsApp chat bubble preview (with image thumbnail & `{recipient name}` substitution), and real-time delivery tracking.
-- **Flexible Contact Import:** Supports **Google Contacts CSV**, standard `name,phone` CSV, Android/Google **`.vcf` (vCard)** exports, and manual phone entry (preserves imported names when switching views).
-- **Media & Personal Files:** Attach up to 5 shared files (images, video, PDFs, Office docs, audio) or optional per-contact matched files.
-- **Safety Guardrails:** 10–300s base delay + up to 50% randomized jitter, automatic batch cooldowns, rolling 24h daily cap (`DAILY_MESSAGE_LIMIT`), live progress, inline edits, and cancellation.
+## Quick start
 
----
-
-## Quick Start
+Requirements: Node.js 20 or newer.
 
 ```bash
+git clone https://github.com/dippus/wa-dispatch.git
+cd wa-dispatch
 npm install
-cp .env.example .env   # Set APP_PASSWORD and 32+ char AUTH_SECRET
+cp .env.example .env
+```
+
+Edit `.env` and set:
+
+- `APP_PASSWORD`: password for signing into the workspace
+- `AUTH_SECRET`: random string of 32+ characters (`openssl rand -hex 32`)
+- `NEXT_PUBLIC_SITE_URL` *(optional)*: public origin used for canonical URLs, `sitemap.xml`, `robots.txt`, and Open Graph tags when hosted publicly
+
+Then build and start:
+
+```bash
 npm run build
 npm run start
 ```
 
-Open `http://127.0.0.1:3000` in your browser and sign in with `APP_PASSWORD`.
+Open `http://127.0.0.1:3000/login` and sign in with `APP_PASSWORD`.
 
----
+## Checks
 
-## License
+```bash
+npm run typecheck
+npm run lint
+npm test
+```
 
-MIT — Copyright (c) 2026 Dippu Sinha
+## Making it discoverable on Google
+
+A local server on `http://127.0.0.1:3000` cannot be indexed by Google. Once the repository is public and you deploy the app (or landing page) to a public HTTPS domain:
+
+1. Set `NEXT_PUBLIC_SITE_URL=https://your-domain.com` in your hosting environment and rebuild.
+2. Verify `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, and `/opengraph-image` load on your domain.
+3. Add the domain in [Google Search Console](https://search.google.com/search-console), submit `https://your-domain.com/sitemap.xml`, and request indexing for `/`.
+4. Add clear GitHub repository topics (`whatsapp`, `baileys`, `nextjs`, `open-source`, `csv`, `vcard`) and a short repo description pointing to the live URL.
+
+## Contributing and attribution
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local workflow and PR expectations, and [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
+
+## License and required credit
+
+Released under the [MIT License](LICENSE).
+
+Copyright (c) 2026-2027 **Dippu Sinha** (`https://github.com/dippus`). Any copy, fork, or redistribution of this code must keep the copyright notice and attribution to **Dippu Sinha** intact as required by the MIT License.
