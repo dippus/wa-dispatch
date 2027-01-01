@@ -60,6 +60,28 @@ npm run lint
 npm test
 ```
 
+## Environment variables
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `APP_PASSWORD` | required | Password for `/login` workspace access |
+| `AUTH_SECRET` | required | 32+ char secret for signing session cookies |
+| `MESSAGE_DELAY_MS` | `15000` | Base delay between messages (`10000` to `300000` ms) |
+| `BATCH_SIZE` | `10` | Messages sent before a batch cooldown pause |
+| `BATCH_PAUSE_SECONDS` | `120` | Minimum cooldown pause in seconds (1x to 2x randomized) |
+| `DAILY_MESSAGE_LIMIT` | `100` | Rolling 24-hour message cap across campaigns |
+| `MAX_RECIPIENTS` | unlimited | Optional recipient cap per campaign |
+| `NEXT_PUBLIC_SITE_URL` | `http://127.0.0.1:3000` | Public HTTPS origin for canonical tags and `sitemap.xml` |
+
+## Project structure
+
+```text
+app/          Next.js App Router pages, SEO routes, and API endpoints
+components/   Workspace UI, live WhatsApp bubble preview, and public landing
+lib/          Baileys socket engine, CSV/VCF parser, pacer, auth, campaign manager
+docs/         Screenshots used in documentation
+```
+
 ## Making it discoverable on Google
 
 A local server on `http://127.0.0.1:3000` cannot be indexed by Google. Once the repository is public and you deploy the app (or landing page) to a public HTTPS domain:
