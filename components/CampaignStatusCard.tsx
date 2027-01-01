@@ -129,7 +129,7 @@ export function CampaignStatusCard({
       </div>
 
       <div className="mt-3 flex h-2 overflow-hidden rounded-full" style={{ background: "var(--bg-muted)" }} aria-hidden="true">
-        <div style={{ width: `${(sentCount / total) * 100}%`, background: "var(--wa-green)" }} />
+        <div style={{ width: `${(sentCount / total) * 100}%`, background: "var(--status-success)" }} />
         <div style={{ width: `${(failedCount / total) * 100}%`, background: "var(--status-error)" }} />
         <div style={{ width: `${(skippedCount / total) * 100}%`, background: "var(--border-strong)" }} />
       </div>
@@ -190,8 +190,8 @@ export function CampaignStatusCard({
                   style={
                     filter === opt.value
                       ? {
-                          background: "var(--wa-green)",
-                          borderColor: "var(--wa-green)",
+                          background: "var(--accent-primary)",
+                          borderColor: "var(--accent-primary)",
                           color: "var(--on-accent)",
                         }
                       : undefined

@@ -30,18 +30,21 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <header className="wa-topbar">
-        <div className="wa-shell flex flex-wrap items-center justify-between gap-3 py-3">
-          <div className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon.svg" alt="WhatsApp Dispatch" width={36} height={36} className="rounded-lg" />
-            <div>
-              <h1 className="text-base font-bold leading-tight">WhatsApp Dispatch</h1>
-              <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
-                Local WhatsApp Campaign Workspace
-              </p>
+        <div className="wa-shell">
+          <div className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/icon.svg" alt="WhatsApp Dispatch" width={36} height={36} className="rounded-lg" />
+              <div>
+                <h1 className="text-base font-bold leading-tight tracking-tight">WhatsApp Dispatch</h1>
+                <p className="text-xs" style={{ color: "var(--ink-secondary)" }}>
+                  Local WhatsApp Campaign Workspace
+                </p>
+              </div>
             </div>
+            <ThemeToggle />
           </div>
-          <ThemeToggle />
+          <div className="wa-ruler" aria-hidden="true" />
         </div>
       </header>
 

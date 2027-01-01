@@ -97,7 +97,7 @@ export function ScheduledCard({ refreshToken }: { refreshToken: number }) {
           const sent = entry.results?.filter((r) => r.status === "SENT").length ?? 0;
           if (editing?.id === entry.id) {
             return (
-              <article key={entry.id} className="wa-box grid gap-3 p-3.5" style={{ borderColor: "var(--wa-green)" }}>
+              <article key={entry.id} className="wa-box grid gap-3 p-3.5" style={{ borderColor: "var(--accent-primary)" }}>
                 <textarea
                   value={editing.message}
                   onChange={(event) => setEditing({ ...editing, message: event.target.value })}

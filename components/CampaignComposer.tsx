@@ -368,7 +368,7 @@ export function CampaignComposer({
                       >
                         <span
                           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-bold"
-                          style={{ background: "var(--wa-green-soft)", color: "var(--wa-green)" }}
+                          style={{ background: "var(--accent-primary-soft)", color: "var(--accent-primary)" }}
                         >
                           {rule?.label ?? "FILE"}
                         </span>
@@ -403,7 +403,7 @@ export function CampaignComposer({
                   disabled={sending}
                   onChange={(event) => setPersonalOn(event.target.checked)}
                   className="mt-0.5 h-4 w-4 shrink-0"
-                  style={{ accentColor: "var(--wa-green)" }}
+                  style={{ accentColor: "var(--accent-primary)" }}
                 />
                 <span>
                   <span className="block font-semibold">Different file per contact (optional)</span>
@@ -552,7 +552,7 @@ export function CampaignComposer({
             disabled={sending}
             onChange={(event) => setConsentConfirmed(event.target.checked)}
             className="mt-0.5 h-4 w-4 shrink-0"
-            style={{ accentColor: "var(--wa-green)" }}
+            style={{ accentColor: "var(--accent-primary)" }}
           />
           <span>Every recipient knows me or agreed to receive WhatsApp messages from me.</span>
         </label>

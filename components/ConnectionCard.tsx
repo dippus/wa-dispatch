@@ -25,7 +25,7 @@ function Spinner() {
   return (
     <svg
       className="h-4 w-4 animate-spin"
-      style={{ color: "var(--wa-green)" }}
+      style={{ color: "var(--accent-primary)" }}
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
@@ -209,11 +209,11 @@ export function ConnectionCard({
       )}
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {snapshot.status !== "CONNECTED" && (
+        {canConnect && (
           <button
             type="button"
             onClick={() => void runAction("connect")}
-            disabled={busy || !canConnect || (method === "code" && !phoneNumber.trim())}
+            disabled={busy || (method === "code" && !phoneNumber.trim())}
             className="wa-btn wa-btn-primary flex-1"
           >
             {busy && <Spinner />}
@@ -224,10 +224,10 @@ export function ConnectionCard({
           type="button"
           onClick={() => void runAction("disconnect")}
           disabled={busy || snapshot.status === "DISCONNECTED"}
-          className={`wa-btn${snapshot.status === "CONNECTED" ? " flex-1" : ""}`}
+          className={`wa-btn${!canConnect ? " flex-1" : ""}`}
         >
           {busy && snapshot.status === "CONNECTED" && <Spinner />}
-          {snapshot.status === "CONNECTED" ? "Disconnect & Log out" : "Reset"}
+          {snapshot.status === "CONNECTED" ? "Disconnect & Log out" : "Cancel / Reset"}
         </button>
       </div>
     </section>

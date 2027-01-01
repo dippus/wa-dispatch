@@ -1,76 +1,94 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   WhatsApp Campaign Workspace Design Tokens (Light & Dark)
+   WhatsApp Dispatch: Editorial Paper & Dark Blueprint Design System
+   Light Mode: Editorial Paper (#F3F1ED / #FFFFFF / #B43714)
+   Dark Mode:  Blueprint Slate (#151A1E / #1D242B / #F37B53)
+   Preview:    Authentic WhatsApp bubble colors kept inside .wa-phone-frame
    ========================================================================== */
 
 :root {
-  --bg-page: #f0f2f5;
+  --bg-page: #f3f1ed;
   --bg-surface: #ffffff;
-  --bg-muted: #f7f8fa;
-  --ink-primary: #111b21;
-  --ink-secondary: #54656f;
-  --border-subtle: #d9e0e5;
-  --border-strong: #aebac1;
+  --bg-muted: #eae7e0;
+  --ink-primary: #1b1a18;
+  --ink-secondary: #54514b;
+  --border-subtle: #d6d3c9;
+  --border-strong: #1b1a18;
 
-  --wa-green: #008069;
-  --wa-green-hover: #016b58;
-  --wa-green-soft: #e7f8f3;
+  /* Primary accent inspired by Editorial Paper */
+  --accent-primary: #b43714;
+  --accent-primary-hover: #962b0d;
+  --accent-primary-soft: #fae9e3;
   --on-accent: #ffffff;
 
+  /* WhatsApp preview-only tokens */
+  --wa-green: #008069;
   --wa-chat-bg: #efeae2;
   --wa-bubble-out: #d9fdd3;
   --wa-bubble-text: #111b21;
   --wa-bubble-meta: #54656f;
   --wa-tick: #027eb5;
 
-  --status-success: #008069;
-  --status-success-bg: #e7f8f3;
-  --status-warn: #8a5300;
-  --status-warn-bg: #fff4df;
-  --status-error: #b42318;
-  --status-error-bg: #fef3f2;
-  --status-info: #155eef;
-  --status-info-bg: #eff4ff;
+  /* Semantic feedback */
+  --status-success: #166534;
+  --status-success-bg: #e8f5ec;
+  --status-warn: #7c4e00;
+  --status-warn-bg: #fbf3e0;
+  --status-error: #9e1c1c;
+  --status-error-bg: #fceaea;
+  --status-info: #23497e;
+  --status-info-bg: #eaf0fa;
+
+  /* Subtle header drafting band & ruler */
+  --ruler-tick: rgba(27, 26, 24, 0.28);
+  --grid-line: rgba(180, 55, 20, 0.07);
 
   --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Code", Consolas, "Liberation Mono", monospace;
 
-  --shadow-card: 0 1px 3px rgba(17, 27, 33, 0.08), 0 1px 2px rgba(17, 27, 33, 0.04);
-  --focus-ring: 0 0 0 3px rgba(0, 128, 105, 0.25);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --shadow-card: 0 2px 6px rgba(27, 26, 24, 0.06), 0 1px 2px rgba(27, 26, 24, 0.04);
+  --focus-ring: 0 0 0 3px rgba(180, 55, 20, 0.3);
 }
 
 [data-theme="dark"] {
-  --bg-page: #0b141a;
-  --bg-surface: #111b21;
-  --bg-muted: #202c33;
-  --ink-primary: #e9edef;
-  --ink-secondary: #8696a0;
-  --border-subtle: #2a3942;
-  --border-strong: #3b4a54;
+  --bg-page: #151a1e;
+  --bg-surface: #1d242b;
+  --bg-muted: #252e37;
+  --ink-primary: #f0eee9;
+  --ink-secondary: #a8b2ba;
+  --border-subtle: #34414d;
+  --border-strong: #6d7c8a;
 
-  --wa-green: #00a884;
-  --wa-green-hover: #06cf9c;
-  --wa-green-soft: rgba(0, 168, 132, 0.16);
-  --on-accent: #0b141a;
+  --accent-primary: #f37b53;
+  --accent-primary-hover: #ff926e;
+  --accent-primary-soft: rgba(243, 123, 83, 0.16);
+  --on-accent: #151a1e;
 
+  /* WhatsApp preview-only tokens in dark mode */
+  --wa-green: #008069;
   --wa-chat-bg: #0b141a;
   --wa-bubble-out: #005c4b;
   --wa-bubble-text: #e9edef;
   --wa-bubble-meta: #a8b7bf;
   --wa-tick: #53bdeb;
 
-  --status-success: #25d366;
-  --status-success-bg: rgba(37, 211, 102, 0.14);
-  --status-warn: #f7c948;
-  --status-warn-bg: rgba(247, 201, 72, 0.14);
-  --status-error: #f97066;
-  --status-error-bg: rgba(249, 112, 102, 0.14);
-  --status-info: #84adff;
-  --status-info-bg: rgba(132, 173, 255, 0.14);
+  --status-success: #6ee79a;
+  --status-success-bg: rgba(110, 231, 154, 0.14);
+  --status-warn: #ecc05a;
+  --status-warn-bg: rgba(236, 192, 90, 0.14);
+  --status-error: #fca5a5;
+  --status-error-bg: rgba(252, 165, 165, 0.14);
+  --status-info: #8cb4f5;
+  --status-info-bg: rgba(140, 180, 245, 0.14);
+
+  --ruler-tick: rgba(240, 238, 233, 0.25);
+  --grid-line: rgba(106, 209, 224, 0.08);
 
   --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.35);
-  --focus-ring: 0 0 0 3px rgba(0, 168, 132, 0.35);
+  --focus-ring: 0 0 0 3px rgba(243, 123, 83, 0.4);
 }
 
 @layer base {
@@ -113,7 +131,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--wa-green);
+    outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
     box-shadow: var(--focus-ring);
   }
@@ -129,37 +147,69 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border-bottom: 1.5px solid var(--border-strong);
+}
+
+.wa-ruler {
+  height: 6px;
+  border-top: 1px solid var(--border-strong);
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      var(--ruler-tick) 0,
+      var(--ruler-tick) 1px,
+      transparent 1px,
+      transparent 12px
+    ),
+    repeating-linear-gradient(
+      to right,
+      var(--border-strong) 0,
+      var(--border-strong) 1px,
+      transparent 1px,
+      transparent 60px
+    );
+  background-size: 100% 3px, 100% 6px;
+  background-repeat: no-repeat;
+  background-position: top left;
 }
 
 .wa-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   padding: 20px;
   box-shadow: var(--shadow-card);
 }
 
 .wa-card-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   margin-bottom: 16px;
+}
+
+.wa-card-head > div {
+  min-width: 0;
+  flex: 1;
 }
 
 .wa-card-title {
   margin: 0;
-  font-size: 1.08rem;
+  font-size: 1.06rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--ink-primary);
 }
 
 .wa-card-sub {
   margin: 2px 0 0;
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   color: var(--ink-secondary);
 }
 
@@ -170,8 +220,8 @@
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 9px 16px;
-  border-radius: 10px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--ink-primary);
@@ -191,14 +241,14 @@
 }
 
 .wa-btn-primary {
-  background: var(--wa-green);
-  border-color: var(--wa-green);
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
   color: var(--on-accent);
 }
 
 .wa-btn-primary:hover:not(:disabled) {
-  background: var(--wa-green-hover);
-  border-color: var(--wa-green-hover);
+  background: var(--accent-primary-hover);
+  border-color: var(--accent-primary-hover);
 }
 
 .wa-btn-danger {
@@ -211,7 +261,7 @@
   min-height: 36px;
   padding: 6px 12px;
   font-size: 0.8125rem;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .wa-input,
@@ -219,18 +269,22 @@
   width: 100%;
   min-width: 0;
   color: var(--ink-primary);
-  background: var(--bg-muted);
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  padding: 9px 12px;
   outline: none;
-  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.wa-input:hover:not(:disabled),
+.wa-textarea:hover:not(:disabled) {
+  border-color: var(--border-strong);
 }
 
 .wa-input:focus,
 .wa-textarea:focus {
-  background: var(--bg-surface);
-  border-color: var(--wa-green);
+  border-color: var(--accent-primary);
   box-shadow: var(--focus-ring);
 }
 
@@ -242,12 +296,12 @@
 .wa-box {
   background: var(--bg-muted);
   border: 1px solid var(--border-subtle);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 
 .wa-segmented {
   display: inline-flex;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
   background: var(--bg-muted);
   padding: 3px;
@@ -257,7 +311,7 @@
 .wa-segmented-btn {
   flex: 1;
   min-height: 36px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 6px 12px;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -269,14 +323,14 @@
 
 .wa-segmented-btn.is-active {
   background: var(--bg-surface);
-  color: var(--ink-primary);
+  color: var(--accent-primary);
   border-color: var(--border-subtle);
   box-shadow: var(--shadow-card);
 }
 
 .wa-alert {
   padding: 10px 13px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
   background: var(--bg-muted);
   color: var(--ink-primary);
@@ -311,12 +365,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 0.75rem;
+  border-radius: var(--radius-sm);
+  padding: 4px 9px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
   font-weight: 600;
   border: 1px solid var(--border-subtle);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .wa-pill-neutral {
@@ -351,7 +407,7 @@
 /* Live WhatsApp Phone Chat Preview */
 .wa-phone-frame {
   border: 1px solid var(--border-subtle);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -394,9 +450,9 @@
   max-width: 92%;
   background: var(--wa-bubble-out);
   color: var(--wa-bubble-text);
-  border-radius: 10px 2px 10px 10px;
+  border-radius: 8px 2px 8px 8px;
   padding: 8px 10px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
 }
 
 .wa-bubble-meta {
