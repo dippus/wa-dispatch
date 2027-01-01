@@ -1,11 +1,21 @@
 # WhatsApp Dispatch (`wa-dispatch`)
 
+[![CI](https://github.com/dippus/wa-dispatch/actions/workflows/ci.yml/badge.svg)](https://github.com/dippus/wa-dispatch/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-b43714.svg)](LICENSE)
+![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-1b1a18.svg)
+
 Local-first WhatsApp campaign sender built with Next.js and Baileys. Import contacts from CSV or `.vcf`, personalize copy with `{recipient name}`, preview how each message looks in a WhatsApp chat bubble, attach media, and pace sends with jitter and cooldowns.
 
 Author: **Dippu Sinha** ([@dippus](https://github.com/dippus))
 Repository: [github.com/dippus/wa-dispatch](https://github.com/dippus/wa-dispatch)
 
 > **Note on WhatsApp rules:** Personal WhatsApp accounts do not officially allow automated bulk messaging. Send only to people who know you or agreed to hear from you, keep delays conservative, and avoid large cold blasts. Pacing lowers risk, it cannot remove it.
+
+## Screenshots
+
+![WhatsApp Dispatch workspace overview](docs/workspace-overview.png)
+
+![WhatsApp Dispatch message composer and live bubble preview](docs/message-composer.png)
 
 ## What it does
 
@@ -57,7 +67,7 @@ A local server on `http://127.0.0.1:3000` cannot be indexed by Google. Once the 
 1. Set `NEXT_PUBLIC_SITE_URL=https://your-domain.com` in your hosting environment and rebuild.
 2. Verify `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, and `/opengraph-image` load on your domain.
 3. Add the domain in [Google Search Console](https://search.google.com/search-console), submit `https://your-domain.com/sitemap.xml`, and request indexing for `/`.
-4. Add clear GitHub repository topics (`whatsapp`, `baileys`, `nextjs`, `open-source`, `csv`, `vcard`) and a short repo description pointing to the live URL.
+4. Add clear GitHub repository topics (`whatsapp`, `whatsapp-sender`, `whatsapp-campaign`, `baileys`, `nextjs`, `typescript`, `open-source`, `csv`, `vcard`, `self-hosted`) and a short repo description pointing to the live URL.
 
 ## Contributing and attribution
 
